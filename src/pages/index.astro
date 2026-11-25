@@ -49,7 +49,7 @@ const quick = [
         <h2>Новини</h2>
         <a class="btn btn--ghost" href={url('/novyny/')}>Усі новини</a>
       </div>
-      <div class="newsgrid">
+      <div class="newsgrid" data-reveal-group>
         {news.map((n) => <NewsCard id={n.id} title={n.data.title} date={n.data.date} cover={n.data.cover} />)}
       </div>
       {news.length === 0 && <p class="muted">Новин поки немає.</p>}
@@ -73,28 +73,6 @@ const quick = [
       </div>
     </section>
   </div>
-
-  <script is:inline>
-    // Поява блоків під час прокрутки: новини і контакти «спливають», коли до них догортаєш.
-    // Те, що видно одразу при відкритті, не ховається. При «Зменшити рух» — без анімації.
-    (function () {
-      if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      var els = [].slice.call(document.querySelectorAll('[data-reveal], .newsgrid > *'));
-      var cards = [].slice.call(document.querySelectorAll('.newsgrid > *'));
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-        });
-      }, { rootMargin: '0px 0px -8% 0px' });
-      els.forEach(function (el) {
-        if (el.getBoundingClientRect().top < innerHeight) return;
-        var i = cards.indexOf(el);
-        if (i >= 0) el.style.transitionDelay = (i % 3) * 90 + 'ms';
-        el.classList.add('reveal');
-        io.observe(el);
-      });
-    })();
-  </script>
 </Base>
 
 <style>

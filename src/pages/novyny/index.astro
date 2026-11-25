@@ -16,7 +16,7 @@ const extra = await getCollection('pages', ({ data }) => data.section === 'novyn
     )}
   </PageHead>
   <div class="wrap section">
-    <div class="grid">
+    <div class="grid" data-reveal-group>
       {news.map((n) => <NewsCard id={n.id} title={n.data.title} date={n.data.date} cover={n.data.cover} />)}
     </div>
   </div>

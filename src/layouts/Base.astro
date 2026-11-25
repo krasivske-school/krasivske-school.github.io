@@ -83,6 +83,29 @@ const fullTitle = title ? `${title} — ${site.name}` : site.fullName;
     </div>
     <div class="wrap foot__copy">© {new Date().getFullYear()} {site.fullName}</div>
   </footer>
+  <script is:inline>
+    // Поява під час прокрутки: елементи з data-reveal і картки всередині data-reveal-group
+    // м'яко «спливають», коли потрапляють на екран (картки в ряду — по черзі).
+    // Те, що видно одразу при відкритті, не ховається. При «Зменшити рух» — без анімації.
+    (function () {
+      if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+        });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      function watch(el, delay) {
+        if (el.getBoundingClientRect().top < innerHeight) return;
+        if (delay) el.style.transitionDelay = delay + 'ms';
+        el.classList.add('reveal');
+        io.observe(el);
+      }
+      document.querySelectorAll('[data-reveal]').forEach(function (el) { watch(el, 0); });
+      document.querySelectorAll('[data-reveal-group]').forEach(function (g) {
+        [].forEach.call(g.children, function (el, i) { watch(el, (i % 3) * 90); });
+      });
+    })();
+  </script>
   <button class="totop" type="button" aria-label="Вгору сторінки" title="Вгору">
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
