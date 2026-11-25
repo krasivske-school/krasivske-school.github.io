@@ -85,6 +85,16 @@ const quick = [
   .tile--photo img { width: 100%; height: 100%; min-height: 300px; object-fit: cover; }
   .tile--link { display: grid; gap: 6px; align-content: start; color: var(--ink); text-decoration: none; min-height: 170px; transition: transform .15s; }
   .tile--link:hover { transform: translateY(-3px); }
+  /* Плавна поява плиток при відкритті сторінки (по черзі). Анімується translate,
+     а не transform, щоб не заважати підйому плитки під мишкою. */
+  @keyframes tile-in { from { opacity: 0; translate: 0 18px; } }
+  .bento > .tile { animation: tile-in .6s cubic-bezier(.2, .7, .3, 1) backwards; }
+  .bento > .tile:nth-child(2) { animation-delay: .08s; }
+  .bento > .tile:nth-child(3) { animation-delay: .16s; }
+  .bento > .tile:nth-child(4) { animation-delay: .22s; }
+  .bento > .tile:nth-child(5) { animation-delay: .28s; }
+  .bento > .tile:nth-child(6) { animation-delay: .34s; }
+  @media (prefers-reduced-motion: reduce) { .bento > .tile { animation: none; } }
   .tile--link h3 { font-size: 20px; }
   .tile--link p { color: var(--muted); font-size: 15px; margin: 0; }
   .tile--link .arrow { margin-top: auto; font-size: 24px; line-height: 1; }
