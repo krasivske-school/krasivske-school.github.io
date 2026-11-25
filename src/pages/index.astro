@@ -45,7 +45,7 @@ const quick = [
   <div class="wrap">
 
     <section class="section">
-      <div class="head">
+      <div class="head" data-reveal>
         <h2>Новини</h2>
         <a class="btn btn--ghost" href={url('/novyny/')}>Усі новини</a>
       </div>
@@ -56,14 +56,14 @@ const quick = [
     </section>
 
     <section class="section contact">
-      <div class="contact__box">
+      <div class="contact__box" data-reveal>
         <h2>Зв’язатися з нами</h2>
         <p>{site.contacts.address}</p>
         <p class="contact__phone">{site.contacts.phone}</p>
         {site.contacts.phoneNote && <p class="muted contact__who">{site.contacts.phoneNote}</p>}
         <a class="btn" href={url('/kontakty/')}>Усі контакти</a>
       </div>
-      <div class="contact__box contact__box--soft">
+      <div class="contact__box contact__box--soft" data-reveal>
         <h3>Телефони довіри</h3>
         <ul>
           {site.hotlines.slice(0, 3).map((h) => (
@@ -73,6 +73,28 @@ const quick = [
       </div>
     </section>
   </div>
+
+  <script is:inline>
+    // Поява блоків під час прокрутки: новини і контакти «спливають», коли до них догортаєш.
+    // Те, що видно одразу при відкритті, не ховається. При «Зменшити рух» — без анімації.
+    (function () {
+      if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var els = [].slice.call(document.querySelectorAll('[data-reveal], .newsgrid > *'));
+      var cards = [].slice.call(document.querySelectorAll('.newsgrid > *'));
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+        });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      els.forEach(function (el) {
+        if (el.getBoundingClientRect().top < innerHeight) return;
+        var i = cards.indexOf(el);
+        if (i >= 0) el.style.transitionDelay = (i % 3) * 90 + 'ms';
+        el.classList.add('reveal');
+        io.observe(el);
+      });
+    })();
+  </script>
 </Base>
 
 <style>

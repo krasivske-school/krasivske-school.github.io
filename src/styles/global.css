@@ -161,6 +161,9 @@ a.card:hover { background: color-mix(in srgb, var(--bg-soft) 85%, var(--ink)); }
 }
 .prose .fbvideo__card:hover { background: var(--line); }
 .prose .fbvideo__play { width: 44px; height: 44px; border-radius: 999px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: 16px; flex: none; padding-left: 3px; }
+/* Поява під час прокрутки (клас ставить скрипт на головній) */
+.reveal { opacity: 0; translate: 0 28px; transition: opacity .7s cubic-bezier(.2, .7, .3, 1), translate .7s cubic-bezier(.2, .7, .3, 1); }
+.reveal.is-in { opacity: 1; translate: none; }
 /* Список сіл-«пігулок» (сторінка «Території обслуговування») */
 .prose .places { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .prose .places li { background: var(--violet-soft); color: var(--violet-ink); font-weight: 600; padding: 8px 16px; border-radius: 999px; }
