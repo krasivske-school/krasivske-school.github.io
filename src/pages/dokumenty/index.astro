@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import data from '../../data/documents.json';
@@ -7,6 +7,8 @@ import { url } from '../../lib/nav';
 
 const textPages = (await getCollection('pages', ({ data }) => data.section === 'dokumenty'))
   .sort((a, b) => a.data.order - b.data.order);
+// Короткі текстові відповіді (плата, додаткові послуги) показуємо прямо тут, а не окремими сторінками.
+const infoCards = await Promise.all(textPages.map(async (p) => ({ title: p.data.title, Content: (await render(p)).Content })));
 
 // У документа може бути завантажений файл (file) або посилання (url). Файл має пріоритет.
 type Doc = { title: string; category: string; year?: string; url?: string; file?: string };
@@ -39,7 +41,7 @@ function kind(u: string) {
   <div class="wrap">
     <nav class="chips section" aria-label="Категорії">
       {groups.map((g) => <a href={`#${g.id}`}>{g.title} <span>{g.docs.length}</span></a>)}
-      {textPages.map((p) => <a href={url(`/dokumenty/${p.id}/`)}>{p.data.title}</a>)}
+      {infoCards.length > 0 && <a href="#oplata">Плата і послуги</a>}
     </nav>
 
     {groups.map((g) => (
@@ -58,6 +60,19 @@ function kind(u: string) {
         </ul>
       </section>
     ))}
+    {infoCards.length > 0 && (
+      <section class="group" id="oplata" data-info>
+        <h2>Плата за навчання і послуги</h2>
+        <div class="info">
+          {infoCards.map(({ title, Content }) => (
+            <div class="info__card">
+              <h3>{title}</h3>
+              <div class="prose"><Content /></div>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
     <p id="empty" class="muted" hidden>Нічого не знайдено. Спробуйте інше слово.</p>
   </div>
 </Base>
@@ -79,6 +94,7 @@ function kind(u: string) {
       shown += n;
     });
     empty.hidden = shown > 0;
+    document.querySelectorAll<HTMLElement>('[data-info]').forEach((s) => { s.hidden = !!v; });
   });
 </script>
 
@@ -99,6 +115,11 @@ function kind(u: string) {
   .docs__title { font-weight: 600; min-width: 0; }
   .docs__meta { display: flex; gap: 12px; font-size: 14px; color: var(--muted); white-space: nowrap; }
   .docs__meta b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .info { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .info__card { background: var(--bg-soft); border-radius: var(--radius-sm); padding: 22px 24px; display: grid; gap: 8px; align-content: start; }
+  .info__card h3 { font-size: 19px; margin: 0; }
+  .info__card .prose :global(p) { margin: 0 0 8px; }
+  .info__card .prose :global(p:last-child) { margin-bottom: 0; }
   @media (max-width: 640px) {
     .docs a { grid-template-columns: auto 1fr; }
     .docs__meta { grid-column: 2; }
