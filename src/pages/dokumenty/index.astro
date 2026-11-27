@@ -45,7 +45,7 @@ function kind(u: string) {
     </nav>
 
     {groups.map((g) => (
-      <section class="group" id={g.id} data-group>
+      <section class="group" id={g.id} data-group data-reveal>
         <h2>{g.title}</h2>
         <ul class="docs">
           {g.docs.map((d) => (
@@ -63,7 +63,7 @@ function kind(u: string) {
     {infoCards.length > 0 && (
       <section class="group" id="oplata" data-info>
         <h2>Плата за навчання і послуги</h2>
-        <div class="info">
+        <div class="info" data-reveal-group>
           {infoCards.map(({ title, Content }) => (
             <div class="info__card">
               <h3>{title}</h3>
@@ -87,9 +87,12 @@ function kind(u: string) {
       let n = 0;
       g.querySelectorAll<HTMLElement>('[data-doc]').forEach((li) => {
         const ok = !v || (li.dataset.text ?? '').includes(v);
+        // Документ, що знову з'явився після пошуку, м'яко «випливає» (клас .pop).
+        if (ok && li.hidden) li.classList.add('pop');
         li.hidden = !ok;
         if (ok) n++;
       });
+      if (n > 0 && g.hidden) g.classList.add('pop');
       g.hidden = n === 0;
       shown += n;
     });
@@ -110,8 +113,12 @@ function kind(u: string) {
   .group h2 { font-size: 26px; }
   .docs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   .docs a { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; padding: 18px 22px; background: var(--bg-soft); border-radius: var(--radius-sm); color: var(--ink); text-decoration: none; }
-  .docs a:hover { background: var(--line); }
-  .docs__icon { color: var(--violet); flex: none; }
+  .docs a { transition: background .2s ease, translate .2s ease; }
+  .docs a:hover { background: var(--line); translate: 4px 0; }
+  .docs__icon { color: var(--violet); flex: none; transition: rotate .25s ease, scale .25s ease; }
+  .docs a:hover .docs__icon { rotate: -8deg; scale: 1.12; }
+  .pop { animation: doc-pop .35s cubic-bezier(.2, .7, .3, 1) backwards; }
+  @keyframes doc-pop { from { opacity: 0; translate: 0 10px; } }
   .docs__title { font-weight: 600; min-width: 0; }
   .docs__meta { display: flex; gap: 12px; font-size: 14px; color: var(--muted); white-space: nowrap; }
   .docs__meta b { color: var(--ink); font-variant-numeric: tabular-nums; }

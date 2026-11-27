@@ -101,8 +101,37 @@ const fullTitle = title ? `${title} — ${site.name}` : site.fullName;
         io.observe(el);
       }
       document.querySelectorAll('[data-reveal]').forEach(function (el) { watch(el, 0); });
-      document.querySelectorAll('[data-reveal-group]').forEach(function (g) {
+      // Групи карток: позначені data-reveal-group, а також картки всередині тексту сторінок.
+      document.querySelectorAll('[data-reveal-group], .prose .admit, .prose .hist-facts, .prose .vgrid, .prose .hotlines, .prose .contacts-row, .prose .tl').forEach(function (g) {
         [].forEach.call(g.children, function (el, i) { watch(el, (i % 3) * 90); });
+      });
+    })();
+  </script>
+  <script is:inline>
+    // Цифри «набігають», коли з'являються на екрані (наприклад, на сторінці «Історія»).
+    // Роки — від трохи меншого числа, решта — від нуля. Позначити число можна атрибутом data-count.
+    (function () {
+      if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var els = [].filter.call(document.querySelectorAll('[data-count], .hist-fact b'), function (el) {
+        return /^\d+$/.test(el.textContent.trim());
+      });
+      if (!els.length) return;
+      function run(el) {
+        var end = parseInt(el.dataset.end, 10), start = parseInt(el.textContent, 10), t0 = performance.now(), dur = 1100;
+        (function step(now) {
+          var p = Math.min(1, (now - t0) / dur);
+          el.textContent = Math.round(start + (end - start) * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) requestAnimationFrame(step);
+        })(t0);
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); run(e.target); } });
+      }, { threshold: 0.6 });
+      els.forEach(function (el) {
+        var end = parseInt(el.textContent, 10);
+        el.dataset.end = end;
+        el.textContent = end >= 1000 ? end - 60 : 0;
+        io.observe(el);
       });
     })();
   </script>
@@ -131,7 +160,17 @@ const fullTitle = title ? `${title} — ${site.name}` : site.fullName;
       function current() {
         return document.documentElement.dataset.theme || (dark.matches ? 'dark' : 'light');
       }
+      var root = document.documentElement, timer;
       btn.addEventListener('click', function () {
+        // Значок сонця/місяця обертається, а кольори сайту плавно перетікають.
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          root.classList.add('theme-anim');
+          clearTimeout(timer);
+          timer = setTimeout(function () { root.classList.remove('theme-anim'); }, 450);
+          btn.classList.remove('theme--spin');
+          void btn.offsetWidth;
+          btn.classList.add('theme--spin');
+        }
         var next = current() === 'dark' ? 'light' : 'dark';
         document.documentElement.dataset.theme = next;
         try { localStorage.setItem('theme', next); } catch (e) {}
@@ -145,7 +184,7 @@ const fullTitle = title ? `${title} — ${site.name}` : site.fullName;
   .skip { position: absolute; left: -9999px; }
   .skip:focus { left: 16px; top: 16px; z-index: 100; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 999px; }
 
-  .top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .top { view-transition-name: top; position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
   .top__in { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 76px; }
   .logo { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
   .logo__mark { width: 44px; height: 44px; border-radius: 14px; background: var(--ink); color: var(--accent); display: grid; place-items: center; font-weight: 800; font-size: 22px; flex: none; }
@@ -154,6 +193,8 @@ const fullTitle = title ? `${title} — ${site.name}` : site.fullName;
   .tools { display: flex; align-items: center; gap: 8px; }
   .theme { width: 48px; height: 48px; border-radius: 999px; border: 0; background: var(--bg-soft); color: var(--ink); display: grid; place-items: center; cursor: pointer; flex: none; }
   .theme:hover { background: var(--line); }
+  .theme--spin svg { animation: theme-spin .5s cubic-bezier(.2, .7, .3, 1); }
+  @keyframes theme-spin { from { rotate: -120deg; scale: .4; opacity: 0; } }
 
   .totop {
     position: fixed; z-index: 30;
@@ -186,8 +227,22 @@ const fullTitle = title ? `${title} — ${site.name}` : site.fullName;
   .burger { display: none; position: relative; }
   .burger summary { list-style: none; cursor: pointer; width: 48px; height: 48px; border-radius: 999px; background: var(--bg-soft); display: grid; place-content: center; gap: 5px; }
   .burger summary::-webkit-details-marker { display: none; }
-  .burger summary span { display: block; width: 20px; height: 2px; background: var(--ink); border-radius: 2px; }
-  .burger__menu { position: absolute; right: 0; top: 58px; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 8px; display: grid; min-width: 220px; box-shadow: 0 20px 40px -20px rgba(0,0,0,.3); }
+  .burger summary span { display: block; width: 20px; height: 2px; background: var(--ink); border-radius: 2px; transition: translate .25s ease, rotate .25s ease, opacity .2s ease; }
+  /* Три риски перетворюються на хрестик, коли меню відкрите */
+  .burger[open] summary span:nth-child(1) { translate: 0 7px; rotate: 45deg; }
+  .burger[open] summary span:nth-child(2) { opacity: 0; }
+  .burger[open] summary span:nth-child(3) { translate: 0 -7px; rotate: -45deg; }
+  .burger__menu { position: absolute; right: 0; top: 58px; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 8px; display: grid; min-width: 220px; box-shadow: 0 20px 40px -20px rgba(0,0,0,.3); transform-origin: top right; }
+  /* Меню виїжджає, пункти з'являються по черзі */
+  .burger[open] .burger__menu { animation: menu-in .25s cubic-bezier(.2, .7, .3, 1); }
+  .burger[open] .burger__menu a { animation: menu-item-in .35s cubic-bezier(.2, .7, .3, 1) backwards; }
+  .burger[open] .burger__menu a:nth-child(2) { animation-delay: .04s; }
+  .burger[open] .burger__menu a:nth-child(3) { animation-delay: .08s; }
+  .burger[open] .burger__menu a:nth-child(4) { animation-delay: .12s; }
+  .burger[open] .burger__menu a:nth-child(5) { animation-delay: .16s; }
+  .burger[open] .burger__menu a:nth-child(n+6) { animation-delay: .2s; }
+  @keyframes menu-in { from { opacity: 0; scale: .94; translate: 0 -8px; } }
+  @keyframes menu-item-in { from { opacity: 0; translate: 10px 0; } }
 
   @media (max-width: 900px) {
     .nav { display: none; }

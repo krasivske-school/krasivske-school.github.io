@@ -6,7 +6,7 @@ import site from '../../data/site.json';
 <Base title="Адміністрація" description="Директор, заступники і працівники закладу." current="pro-nas">
   <PageHead title="Адміністрація" lead="Хто керує закладом і до кого звертатися." crumbs={[{ title: 'Про нас', href: '/pro-nas/' }]} />
   <div class="wrap section">
-    <div class="people">
+    <div class="people" data-reveal-group>
       {site.administration.map((p, i) => (
         <article class={i === 0 ? 'person person--main' : 'person'}>
           <span class="person__role">{p.role}</span>
