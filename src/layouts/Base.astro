@@ -75,7 +75,7 @@ const fullTitle = title ? `${title} — ${site.name}` : site.fullName;
       <div class="foot__col">
         <span class="foot__phone"><span>Телефон: {site.contacts.phone}</span>{site.contacts.phoneNote && <span class="foot__who">{site.contacts.phoneNote.charAt(0).toUpperCase() + site.contacts.phoneNote.slice(1)}</span>}</span>
         {site.contacts.email && <a href={`mailto:${site.contacts.email}`}>{site.contacts.email}</a>}
-        {site.contacts.facebook && <a href={site.contacts.facebook}>Facebook</a>}
+        {site.contacts.facebook && <a href={site.contacts.facebook} target="_blank" rel="noopener">Facebook</a>}
       </div>
       <nav class="foot__col" aria-label="Нижнє меню">
         {sections.map((s) => <a href={url(`/${s.id}/`)}>{s.title}</a>)}
